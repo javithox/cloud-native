@@ -5,23 +5,22 @@ networks:
     driver: bridge
 
 services:
-  postgres:
-    image: postgres:15-alpine
-    container_name: campuslab-postgres
+  oracle-db:
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: campuslab-oracle
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-campuslab}
-      POSTGRES_USER: ${POSTGRES_USER:-campuslab}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copia .env.example a .env y define POSTGRES_PASSWORD}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Define ORACLE_PASSWORD en .env}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${ORACLE_PORT:-1521}:1521"
     volumes:
-      - ./docker/postgres/init-multiple-dbs.sql:/docker-entrypoint-initdb.d/init-multiple-dbs.sql:ro
-      - postgres_data:/var/lib/postgresql/data
+      - ./docker/oracle/init-oracle-users.sql:/container-entrypoint-initdb.d/init-oracle-users.sql:ro
+      - oracle_data:/opt/oracle/oradata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 15
+      start_period: 30s
     networks: [campuslab-net]
 
   rabbitmq:
@@ -40,7 +39,6 @@ services:
       retries: 10
     networks: [campuslab-net]
 
-  
   kafka-1:
     image: apache/kafka:3.9.0
     container_name: campuslab-kafka-1
@@ -131,8 +129,6 @@ services:
       retries: 15
     networks: [campuslab-net]
 
-
-  
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: campuslab-kafka-ui
@@ -147,7 +143,6 @@ services:
       kafka-3: { condition: service_healthy }
     networks: [campuslab-net]
 
-
   ms-campuslab-catalog:
     build:
       context: ./backend
@@ -155,18 +150,18 @@ services:
       args: { MODULE_NAME: ms-campuslab-catalog }
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: campuslab_catalog
-      DB_USERNAME: ${POSTGRES_USER:-campuslab}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DB_HOST: oracle-db
+      DB_PORT: 1521
+      DB_SERVICE: FREEPDB1
+      DB_USERNAME: campuslab_catalog
+      DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: ${RABBITMQ_USER:-campuslab}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD en .env}
     depends_on:
-      postgres: { condition: service_healthy }
+      oracle-db: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
@@ -181,23 +176,23 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       APP_SECURITY_ENABLED: ${APP_SECURITY_ENABLED:-true}
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: campuslab_bookings
-      DB_USERNAME: ${POSTGRES_USER:-campuslab}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      DB_HOST: oracle-db
+      DB_PORT: 1521
+      DB_SERVICE: FREEPDB1
+      DB_USERNAME: campuslab_bookings
+      DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
       TENANT_ID: ${TENANT_ID:?Define TENANT_ID en .env}
       JWT_AUDIENCE: ${JWT_AUDIENCE:?Define JWT_AUDIENCE en .env}
       JWT_ISSUER_URI: ${JWT_ISSUER_URI:?Define JWT_ISSUER_URI en .env}
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: ${RABBITMQ_USER:-campuslab}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD en .env}
       CATALOG_BASE_URL: http://ms-campuslab-catalog:8081
     depends_on:
-      postgres: { condition: service_healthy }
+      oracle-db: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
@@ -212,14 +207,14 @@ services:
       args: { MODULE_NAME: ms-campuslab-audit }
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: campuslab_audit
-      DB_USERNAME: ${POSTGRES_USER:-campuslab}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DB_HOST: oracle-db
+      DB_PORT: 1521
+      DB_SERVICE: FREEPDB1
+      DB_USERNAME: campuslab_audit
+      DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
     depends_on:
-      postgres: { condition: service_healthy }
+      oracle-db: { condition: service_healthy }
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
       kafka-3: { condition: service_healthy }
@@ -232,14 +227,14 @@ services:
       args: { MODULE_NAME: ms-campuslab-report }
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: campuslab_report
-      DB_USERNAME: ${POSTGRES_USER:-campuslab}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DB_HOST: oracle-db
+      DB_PORT: 1521
+      DB_SERVICE: FREEPDB1
+      DB_USERNAME: campuslab_report
+      DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
     depends_on:
-      postgres: { condition: service_healthy }
+      oracle-db: { condition: service_healthy }
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
       kafka-3: { condition: service_healthy }
@@ -320,9 +315,9 @@ services:
       TENANT_ID: ${TENANT_ID:?Define TENANT_ID en .env}
       JWT_AUDIENCE: ${JWT_AUDIENCE:?Define JWT_AUDIENCE en .env}
       JWT_ISSUER_URI: ${JWT_ISSUER_URI:?Define JWT_ISSUER_URI en .env}
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      KAFKA_TOPIC_REPLICATION_FACTOR: ${KAFKA_TOPIC_REPLICATION_FACTOR:-1}
-      KAFKA_TOPIC_PARTITIONS: ${KAFKA_TOPIC_PARTITIONS_FACTOR:-3}
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      KAFKA_TOPIC_REPLICATION_FACTOR: ${KAFKA_TOPIC_REPLICATION_FACTOR:-3}
+      KAFKA_TOPIC_PARTITIONS: ${KAFKA_TOPIC_PARTITIONS:-3}
     depends_on:
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
@@ -345,7 +340,7 @@ services:
     networks: [campuslab-net]
 
 volumes:
-  postgres_data:
+  oracle_data:
   kafka1_data:
   kafka2_data:
   kafka3_data:

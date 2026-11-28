@@ -1,15 +1,15 @@
 server:
-  port: 8082
+  port: ${SERVER_PORT:8082}
 
 spring:
   application:
     name: ms-campuslab-bookings
 
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:campuslab_bookings}
-    driver-class-name: org.postgresql.Driver
-    username: ${DB_USERNAME:campuslab}
-    password: ${DB_PASSWORD:campuslab}
+    url: jdbc:oracle:thin:@//${DB_HOST:localhost}:${DB_PORT:1521}/${DB_SERVICE:CAMPUSLAB}
+    driver-class-name: oracle.jdbc.OracleDriver
+    username: ${DB_USERNAME:campuslab_bookings}
+    password: ${DB_PASSWORD:CampusLab2026!}
 
   jpa:
     hibernate:

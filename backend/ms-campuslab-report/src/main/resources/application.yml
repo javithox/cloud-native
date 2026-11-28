@@ -5,10 +5,10 @@ spring:
   application:
     name: ms-campuslab-report
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:campuslab_report}
-    driver-class-name: org.postgresql.Driver
-    username: ${DB_USERNAME:campuslab}
-    password: ${DB_PASSWORD:campuslab}
+    url: jdbc:oracle:thin:@//${DB_HOST:localhost}:${DB_PORT:1521}/${DB_SERVICE:CAMPUSLAB}
+    driver-class-name: oracle.jdbc.OracleDriver
+    username: ${DB_USERNAME:campuslab_report}
+    password: ${DB_PASSWORD:campusLab2026!}
   jpa:
     hibernate:
       ddl-auto: update

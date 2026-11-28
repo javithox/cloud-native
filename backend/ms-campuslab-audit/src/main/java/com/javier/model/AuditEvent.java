@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 @Entity
-@Table(name = "audit_events")
+@Table(name = "CL_AUDIT_EVENTS")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -35,7 +35,7 @@ public class AuditEvent {
     @Column(nullable = false)
     private Long timestamp;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 4000)
     private String payload;
 
     @Column(nullable = false)
