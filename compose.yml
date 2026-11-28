@@ -152,7 +152,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       DB_HOST: oracle-db
       DB_PORT: 1521
-      DB_SERVICE: FREEPDB1
+      DB_SERVICE: CAMPUSLAB
       DB_USERNAME: campuslab_catalog
       DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
       KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
@@ -178,7 +178,7 @@ services:
       APP_SECURITY_ENABLED: ${APP_SECURITY_ENABLED:-true}
       DB_HOST: oracle-db
       DB_PORT: 1521
-      DB_SERVICE: FREEPDB1
+      DB_SERVICE: CAMPUSLAB
       DB_USERNAME: campuslab_bookings
       DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
       TENANT_ID: ${TENANT_ID:?Define TENANT_ID en .env}
@@ -209,7 +209,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       DB_HOST: oracle-db
       DB_PORT: 1521
-      DB_SERVICE: FREEPDB1
+      DB_SERVICE: CAMPUSLAB
       DB_USERNAME: campuslab_audit
       DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
       KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
@@ -229,7 +229,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       DB_HOST: oracle-db
       DB_PORT: 1521
-      DB_SERVICE: FREEPDB1
+      DB_SERVICE: CAMPUSLAB
       DB_USERNAME: campuslab_report
       DB_PASSWORD: ${ORACLE_SCHEMA_PASSWORD:-CampusLab2026!}
       KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
