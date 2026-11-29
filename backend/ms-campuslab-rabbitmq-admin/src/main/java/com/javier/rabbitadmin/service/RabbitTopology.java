@@ -17,11 +17,11 @@ public class RabbitTopology {
     private static final String TOPIC = "cmd.topic";
     private static final String DEAD = "cmd.dead.dlx";
     private final RabbitAdmin admin;
-
+    @Bean
     public RabbitTopology(RabbitAdmin admin) {
         this.admin = admin;
     }
-
+    @Bean
     public List<String> reconcile() {
         Exchange direct = new DirectExchange(DIRECT, true, false);
         Exchange topic = new TopicExchange(TOPIC, true, false);
@@ -36,7 +36,7 @@ public class RabbitTopology {
         return List.of("q.cmd.email", "q.cmd.prep", "q.cmd.voucher",
             "q.cmd.email.dlq", "q.cmd.prep.dlq", "q.cmd.voucher.dlq");
     }
-
+    @Bean
     private void declareFlow(String queueName, String dlqName, String directKey, String topicKey,
                              Exchange direct, Exchange topic, Exchange dead) {
         Queue queue = QueueBuilder.durable(queueName)
