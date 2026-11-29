@@ -1,13 +1,16 @@
 spring:
   datasource:
-    url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:campuslab_bookings}
-    driver-class-name: org.postgresql.Driver
+    url: jdbc:oracle:thin:@//${DB_HOST:oracle-db}:${DB_PORT:1521}/freepdb1
+    driver-class-name: oracle.jdbc.OracleDriver
     username: ${DB_USERNAME:campuslab}
-    password: ${DB_PASSWORD:campuslab}
+    password: ${DB_PASSWORD:CampusLab2026!}
   jpa:
     hibernate:
       ddl-auto: update
     open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     producer:
@@ -16,8 +19,8 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:rabbitmq}
     port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USER:guest}
-    password: ${RABBITMQ_PASSWORD:guest}
+    username: ${RABBITMQ_USER:campuslab}
+    password: ${RABBITMQ_PASSWORD:campuslab}
 
 campuslab:
   catalog:
