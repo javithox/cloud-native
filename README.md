@@ -46,19 +46,6 @@ Endpoints internos, protegidos con JWT y rol Admin:
 
 RabbitMQ prepara `cmd.direct`, `cmd.topic`, `cmd.dead.dlx`, tres colas principales y tres DLQ. Kafka prepara `bookings.events`, `audit.timeline` y `ms-campuslab-audit.DLT` / `ms-campuslab-report.DLT`; los consumidores reintentan tres veces y luego derivan a su DLT. La reportería ofrece KPIs, reservas por hora y top recursos sin bloquear reservas.
 
-## Perfil de evaluación
-
-El Compose raíz es un perfil de desarrollo ligero (un nodo RabbitMQ y un Kafka KRaft). Para la topología pedida, se separaron:
-
-- `infra/mq/compose.yml`: RabbitMQ de 2 nodos.
-- `infra/kafka/compose.yml`: ZooKeeper de 3 nodos, Kafka de 3 brokers y Kafka UI.
-- `infra/apps/compose.yml`: aplicaciones, PostgreSQL, BFF y administradores.
-
-```bash
-docker network inspect campuslab-net >/dev/null 2>&1 || docker network create campuslab-net
-cd infra/mq && docker compose --env-file ../../.env up -d
-cd ../kafka && docker compose --env-file ../../.env up -d
-cd ../apps && docker compose --env-file ../../.env up -d --build
 ```
 
 El perfil distribuido requiere más memoria que el Compose local.
