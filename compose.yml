@@ -166,6 +166,12 @@ services:
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
       kafka-3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   ms-campuslab-bookings:
@@ -197,7 +203,13 @@ services:
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
       kafka-3: { condition: service_healthy }
-      ms-campuslab-catalog: { condition: service_started }
+      ms-campuslab-catalog: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   ms-campuslab-audit:
@@ -218,6 +230,12 @@ services:
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
       kafka-3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8083/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   ms-campuslab-report:
@@ -238,6 +256,12 @@ services:
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
       kafka-3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8085/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   ms-campuslab-notify:
@@ -254,6 +278,12 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD en .env}
     depends_on:
       rabbitmq: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8084/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   ms-campuslab-bff:
@@ -277,12 +307,24 @@ services:
     ports:
       - "${BFF_PORT:-8090}:8090"
     depends_on:
-      - ms-campuslab-bookings
-      - ms-campuslab-catalog
-      - ms-campuslab-audit
-      - ms-campuslab-report
-      - ms-campuslab-rabbitmq-admin
-      - ms-campuslab-kafka-admin
+      ms-campuslab-bookings:
+        condition: service_healthy
+      ms-campuslab-catalog:
+        condition: service_healthy
+      ms-campuslab-audit:
+        condition: service_healthy
+      ms-campuslab-report:
+        condition: service_healthy
+      ms-campuslab-rabbitmq-admin:
+        condition: service_healthy
+      ms-campuslab-kafka-admin:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8090/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   ms-campuslab-rabbitmq-admin:
@@ -302,6 +344,12 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Define RABBITMQ_PASSWORD en .env}
     depends_on:
       rabbitmq: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8086/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   ms-campuslab-kafka-admin:
@@ -322,6 +370,12 @@ services:
       kafka-1: { condition: service_healthy }
       kafka-2: { condition: service_healthy }
       kafka-3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8087/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
     networks: [campuslab-net]
 
   frontend:
@@ -336,7 +390,8 @@ services:
       API_AUDIT_URL: ${API_AUDIT_URL:-/api/audit/}
       API_REPORT_URL: ${API_REPORT_URL:-/api/report/}
     depends_on:
-      - ms-campuslab-bff
+      ms-campuslab-bff:
+        condition: service_healthy
     networks: [campuslab-net]
 
 volumes:

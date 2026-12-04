@@ -20,6 +20,7 @@ RUN JAR="$(find "${MODULE_NAME}/target" -maxdepth 1 -type f -name '*.jar' ! -nam
     && test -n "${JAR}" \
     && cp "${JAR}" /build/app.jar
 FROM eclipse-temurin:21-jre-alpine
+RUN apk add --no-cache wget
 WORKDIR /app
 COPY --from=builder /build/app.jar /app/app.jar
 ENV SPRING_PROFILES_ACTIVE=docker
