@@ -307,14 +307,6 @@ services:
     ports:
       - "${BFF_PORT:-8090}:8090"
     depends_on:
-      ms-campuslab-bookings:
-        condition: service_healthy
-      ms-campuslab-catalog:
-        condition: service_healthy
-      ms-campuslab-audit:
-        condition: service_healthy
-      ms-campuslab-report:
-        condition: service_healthy
       ms-campuslab-rabbitmq-admin:
         condition: service_healthy
       ms-campuslab-kafka-admin:

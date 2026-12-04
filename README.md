@@ -1,6 +1,6 @@
 # CampusLab — entrega ajustada al caso
 
-Plataforma de reservas académicas con Angular, Spring Boot, PostgreSQL, RabbitMQ y Kafka. Se cambia **PostgreSQL** a OracleSQL, según lo solicitado. El flujo externo queda centralizado en `JWT → API Gateway → ms-campuslab-bff → servicios de dominio`.
+Plataforma de reservas académicas con Angular, Spring Boot, PostgreSQL, RabbitMQ y Kafka. Se conserva **PostgreSQL**, según lo solicitado. El flujo externo queda centralizado en `JWT → API Gateway → ms-campuslab-bff → servicios de dominio`.
 
 ## Componentes
 
@@ -23,7 +23,7 @@ docker compose up --build -d
 
 - Frontend: `http://localhost:4200`
 - BFF: `http://localhost:8090`
-- Los puertos OracleSQL/RabbitMQ se enlazan a `127.0.0.1`; los servicios de dominio y administradores solo están en la red interna de Compose.
+- Los puertos PostgreSQL/RabbitMQ se enlazan a `127.0.0.1`; los servicios de dominio y administradores solo están en la red interna de Compose.
 
 Angular independiente:
 
@@ -46,10 +46,6 @@ Endpoints internos, protegidos con JWT y rol Admin:
 
 RabbitMQ prepara `cmd.direct`, `cmd.topic`, `cmd.dead.dlx`, tres colas principales y tres DLQ. Kafka prepara `bookings.events`, `audit.timeline` y `ms-campuslab-audit.DLT` / `ms-campuslab-report.DLT`; los consumidores reintentan tres veces y luego derivan a su DLT. La reportería ofrece KPIs, reservas por hora y top recursos sin bloquear reservas.
 
-```
-
-El perfil distribuido requiere más memoria que el Compose local.
-Kafka UI queda disponible en `http://localhost:8088` y RabbitMQ Management en `http://localhost:15672`; ambos se enlazan solo a loopback. PostgreSQL se conserva como único motor de base de datos para este proyecto.
 
 ## Construcción
 
