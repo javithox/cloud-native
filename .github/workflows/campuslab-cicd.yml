@@ -1,0 +1,105 @@
+
+name: CampusLab CI-CD
+
+on:
+  push:
+    branches:
+      - branch2
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campuslab-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validar proyecto
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Validar estructura
+        run: |
+          test -f compose.yml
+          test -f Frontend/Dockerfile
+          test -f Frontend/package.json
+          test -d backend
+          echo "Estructura CampusLab validada"
+
+  deploy-backend:
+    name: Desplegar backend
+    needs: validate
+    runs-on: [self-hosted, linux, campuslab-backend]
+
+    steps:
+      - name: Actualizar código
+        run: |
+          cd /home/ec2-user/cloud-native
+          git fetch origin branch2
+          git merge --ff-only origin/branch2
+
+      - name: Construir microservicios
+        run: |
+          cd /home/ec2-user/cloud-native
+
+          sudo docker compose -p campuslab-local -f compose.yml build \
+            ms-campuslab-catalog \
+            ms-campuslab-bookings \
+            ms-campuslab-audit \
+            ms-campuslab-report \
+            ms-campuslab-notify \
+            ms-campuslab-rabbitmq-admin \
+            ms-campuslab-kafka-admin \
+            ms-campuslab-bff
+
+      - name: Desplegar microservicios
+        run: |
+          cd /home/ec2-user/cloud-native
+
+          sudo docker compose -p campuslab-local -f compose.yml up -d --no-deps \
+            ms-campuslab-catalog \
+            ms-campuslab-bookings \
+            ms-campuslab-audit \
+            ms-campuslab-report \
+            ms-campuslab-notify \
+            ms-campuslab-rabbitmq-admin \
+            ms-campuslab-kafka-admin \
+            ms-campuslab-bff
+
+      - name: Mostrar estado backend
+        run: |
+          cd /home/ec2-user/cloud-native
+          sudo docker compose -p campuslab-local -f compose.yml ps
+
+  deploy-frontend:
+    name: Desplegar frontend
+    needs: deploy-backend
+    runs-on: [self-hosted, linux, campuslab-frontend]
+
+    steps:
+      - name: Actualizar código
+        run: |
+          cd /home/ec2-user/cloud-native
+          git fetch origin branch2
+          git merge --ff-only origin/branch2
+
+      - name: Construir frontend
+        run: |
+          cd /home/ec2-user/cloud-native
+          sudo docker compose -p campuslab-local -f compose.yml build frontend
+
+      - name: Actualizar frontend activo
+        run: |
+          cd /home/ec2-user/cloud-native
+          sudo docker compose -p campuslab-local -f compose.yml up -d --no-deps frontend
+
+      - name: Comprobar frontend
+        run: |
+          curl --fail --retry 10 --retry-delay 5 \
+            http://127.0.0.1:4200/
+
