@@ -318,8 +318,8 @@ h3 {
 
 .chart-layout {
   display: grid;
-  grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 16px;
   align-items: center;
   min-width: 0;
 }
@@ -332,19 +332,19 @@ h3 {
 }
 
 .donut-chart {
-  width: min(190px, 100%);
+  width: 160px;
+  height: 160px;
   aspect-ratio: 1;
-  height: auto;
   border-radius: 50%;
   position: relative;
-  flex: 0 1 190px;
+  flex: 0 0 160px;
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
 .donut-chart::before {
   content: '';
   position: absolute;
-  inset: 22px;
+  inset: 19px;
   background: white;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.15);
@@ -361,24 +361,24 @@ h3 {
   text-align: center;
 
   strong {
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: 1.65rem;
     color: #1f2937;
     line-height: 1;
   }
 
   span {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     color: #6b7280;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    margin-top: 6px;
+    margin-top: 5px;
   }
 }
 
 .legend-list {
   min-width: 0;
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .legend-item {
@@ -386,10 +386,10 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 8px 10px;
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #f9fafb;
 }
 
@@ -397,7 +397,8 @@ h3 {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #1f2937;
 
@@ -408,25 +409,27 @@ h3 {
 }
 
 .legend-dot {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   display: inline-block;
-  flex: 0 0 12px;
+  flex: 0 0 10px;
 }
 
 .legend-values {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 1px;
   white-space: nowrap;
+  font-size: 0.82rem;
 
   strong {
     color: #111827;
   }
 
   small {
+    font-size: 0.72rem;
     color: #6b7280;
   }
 }
